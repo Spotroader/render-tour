@@ -1,0 +1,29 @@
+# Özel indikatör kuralları — açıp kapatabilirsiniz
+indicators:
+  rsi:
+    enabled: true
+    period: 14
+    oversold: 30
+    overbought: 70
+
+  ema_cross:
+    enabled: true
+    fast: 9
+    slow: 21
+
+  macd:
+    enabled: true
+    fast: 12
+    slow: 26
+    signal: 9
+
+  bollinger:
+    enabled: false
+    period: 20
+    std: 2
+
+# Sinyal: kaç indikatör aynı yönde onay vermeli (1 = tek yeter)
+min_confirmations: 2
+
+# long / short — spot için genelde sadece long
+allow_short: false

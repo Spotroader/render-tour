@@ -1,0 +1,849 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Erken Birikim</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: oklch(0.13 0.01 265);
+      --surface: oklch(0.17 0.012 265);
+      --elevated: oklch(0.21 0.014 265);
+      --ink: oklch(0.97 0.005 265);
+      --ink-secondary: oklch(0.78 0.02 265);
+      --ink-muted: oklch(0.62 0.025 265);
+      --border: oklch(1 0 0 / 0.09);
+      --border-strong: oklch(1 0 0 / 0.16);
+      --accent: oklch(0.82 0.19 128);
+      --accent-ink: oklch(0.22 0.06 128);
+      --accent-surface: oklch(0.28 0.06 128);
+      --danger: oklch(0.72 0.17 18);
+      --danger-surface: oklch(0.25 0.05 18);
+      --warn: oklch(0.82 0.14 85);
+      --warn-surface: oklch(0.28 0.05 85);
+      --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+      --radius: 14px;
+      --radius-sm: 10px;
+      --font: "DM Sans", system-ui, sans-serif;
+      --display: "Instrument Serif", Georgia, serif;
+    }
+
+    * { box-sizing: border-box; }
+    html { -webkit-font-smoothing: antialiased; }
+    body {
+      margin: 0;
+      font-family: var(--font);
+      font-size: 0.9375rem;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.55;
+      min-height: 100vh;
+    }
+
+    .topbar {
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+    }
+    .topbar-inner {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 1rem 1.5rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+    .brand h1 {
+      font-family: var(--display);
+      font-size: clamp(1.35rem, 2.5vw, 1.75rem);
+      font-weight: 400;
+      margin: 0;
+      letter-spacing: -0.02em;
+      text-wrap: balance;
+    }
+    .brand p {
+      margin: 0.2rem 0 0;
+      font-size: 0.8125rem;
+      color: var(--ink-secondary);
+      max-width: 36rem;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 4px;
+      padding: 4px;
+      background: var(--elevated);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+    }
+    .tab {
+      font: 500 0.8125rem/1 var(--font);
+      padding: 0.5rem 1.1rem;
+      border: none;
+      border-radius: 999px;
+      background: transparent;
+      color: var(--ink-muted);
+      cursor: pointer;
+      transition: color 200ms var(--ease-out), background 200ms var(--ease-out);
+    }
+    .tab:hover { color: var(--ink); }
+    .tab.active { background: var(--bg); color: var(--ink); }
+    .tab:active { transform: scale(0.97); }
+
+    .page { display: none; }
+    .page.active { display: block; }
+
+    /* —— Scan —— */
+    .scan-wrap {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 1.25rem 1.5rem 3rem;
+      display: grid;
+      grid-template-columns: minmax(260px, 300px) 1fr;
+      gap: 1.25rem;
+      align-items: start;
+    }
+    @media (max-width: 900px) {
+      .scan-wrap { grid-template-columns: 1fr; }
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+    }
+    .sidebar { padding: 1.25rem; position: sticky; top: 1rem; }
+    .sidebar h2 {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--ink-muted);
+      margin: 0 0 1rem;
+    }
+    label {
+      display: block;
+      font-size: 0.8125rem;
+      color: var(--ink-secondary);
+      margin: 0.75rem 0 0.35rem;
+    }
+    input, select {
+      width: 100%;
+      padding: 0.6rem 0.75rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--ink);
+      font: inherit;
+    }
+    input:focus, select:focus {
+      outline: 2px solid oklch(0.82 0.19 128 / 0.35);
+      outline-offset: 1px;
+      border-color: var(--border-strong);
+    }
+    .btn {
+      width: 100%;
+      margin-top: 0.6rem;
+      padding: 0.65rem 0.85rem;
+      border: none;
+      border-radius: var(--radius-sm);
+      font: 600 0.8125rem/1 var(--font);
+      cursor: pointer;
+      transition: transform 120ms var(--ease-out), opacity 120ms var(--ease-out);
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn-primary { background: var(--accent); color: var(--accent-ink); }
+    .btn-primary:hover { opacity: 0.9; }
+    .btn-ghost {
+      background: var(--elevated);
+      color: var(--ink);
+      border: 1px solid var(--border);
+    }
+    .hint {
+      font-size: 0.75rem;
+      color: var(--ink-muted);
+      margin-top: 1rem;
+      line-height: 1.5;
+    }
+
+    .scan-main { overflow: hidden; }
+    .stats-bar {
+      padding: 0.9rem 1.25rem;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.8125rem;
+      color: var(--ink-secondary);
+      display: flex;
+      gap: 1.5rem;
+      flex-wrap: wrap;
+    }
+    .stats-bar strong { color: var(--ink); }
+
+    .table-wrap { overflow: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.8125rem; }
+    th, td {
+      padding: 0.75rem 1.25rem;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      vertical-align: top;
+    }
+    th {
+      color: var(--ink-muted);
+      font-weight: 500;
+      font-size: 0.75rem;
+      position: sticky;
+      top: 0;
+      background: var(--surface);
+    }
+    tbody tr:hover { background: oklch(1 0 0 / 0.03); }
+
+    .sig {
+      font-size: 0.6875rem;
+      padding: 0.15rem 0.4rem;
+      margin: 0.1rem 0.15rem 0.1rem 0;
+      border-radius: 6px;
+      background: var(--elevated);
+      border: 1px solid var(--border);
+      color: var(--ink-muted);
+      display: inline-block;
+    }
+    .sig.on {
+      background: var(--accent-surface);
+      border-color: oklch(0.82 0.19 128 / 0.35);
+      color: oklch(0.9 0.12 128);
+    }
+    .al-badge {
+      font-weight: 700;
+      font-size: 0.75rem;
+      padding: 0.25rem 0.55rem;
+      border-radius: 6px;
+      background: var(--accent-surface);
+      color: var(--accent);
+    }
+    .up { color: var(--accent); }
+    .down { color: var(--danger); }
+    .pot { color: oklch(0.88 0.1 128); font-weight: 500; }
+    .coin-name { font-weight: 600; }
+    .coin-sub { font-size: 0.75rem; color: var(--ink-muted); margin-top: 0.2rem; }
+
+    .empty {
+      text-align: center;
+      color: var(--ink-secondary);
+      padding: 4rem 2rem;
+      font-size: 0.9375rem;
+    }
+
+    /* —— Track (full page) —— */
+    .track-wrap {
+      max-width: 1600px;
+      margin: 0 auto;
+      padding: 2rem 1.5rem 4rem;
+    }
+    .track-intro {
+      margin-bottom: 2rem;
+      max-width: 52rem;
+    }
+    .track-intro h2 {
+      font-family: var(--display);
+      font-size: clamp(2rem, 5vw, 3rem);
+      font-weight: 400;
+      margin: 0 0 0.75rem;
+      letter-spacing: -0.03em;
+      text-wrap: balance;
+    }
+    .track-intro p {
+      margin: 0;
+      color: var(--ink-secondary);
+      font-size: 1rem;
+      max-width: 48rem;
+    }
+
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1rem;
+      margin-bottom: 2rem;
+    }
+    .metric {
+      padding: 1.35rem 1.5rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+    }
+    .metric.featured {
+      grid-column: span 1;
+      background: var(--elevated);
+    }
+    @media (min-width: 900px) {
+      .metric.featured { grid-column: span 2; }
+    }
+    .metric .value {
+      font-size: clamp(2rem, 4vw, 2.75rem);
+      font-weight: 600;
+      letter-spacing: -0.04em;
+      line-height: 1.1;
+    }
+    .metric .label {
+      font-size: 0.8125rem;
+      color: var(--ink-secondary);
+      margin-top: 0.35rem;
+    }
+    .metric .sub {
+      font-size: 0.75rem;
+      color: var(--ink-muted);
+      margin-top: 0.5rem;
+    }
+    .metric.hit .value { color: var(--accent); }
+    .metric.fake .value { color: var(--danger); }
+
+    .track-split {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 2rem;
+    }
+    @media (min-width: 1100px) {
+      .track-split {
+        grid-template-columns: 1.1fr 0.9fr;
+        align-items: start;
+      }
+    }
+
+    .section-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-bottom: 1rem;
+    }
+    .section-head h3 {
+      font-size: 1.125rem;
+      font-weight: 600;
+      margin: 0;
+      letter-spacing: -0.02em;
+    }
+    .section-head span {
+      font-size: 0.8125rem;
+      color: var(--ink-muted);
+    }
+
+    .signal-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 1rem;
+    }
+    .signal-card {
+      padding: 1.25rem 1.35rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      transition: border-color 200ms var(--ease-out);
+    }
+    .signal-card:hover { border-color: var(--border-strong); }
+    .signal-card.status-hit { border-color: oklch(0.82 0.19 128 / 0.35); }
+    .signal-card.status-fake { border-color: oklch(0.72 0.17 18 / 0.4); }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 0.75rem;
+    }
+    .card-top .symbol {
+      font-size: 1.5rem;
+      font-weight: 600;
+      letter-spacing: -0.03em;
+    }
+    .card-top .meta {
+      font-size: 0.75rem;
+      color: var(--ink-muted);
+      margin-top: 0.15rem;
+    }
+    .verdict {
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 0.35rem 0.65rem;
+      border-radius: 8px;
+      white-space: nowrap;
+    }
+    .verdict.hit { background: var(--accent-surface); color: oklch(0.9 0.12 128); }
+    .verdict.fake { background: var(--danger-surface); color: oklch(0.85 0.1 18); }
+    .verdict.weak, .verdict.mixed { background: var(--warn-surface); color: oklch(0.9 0.08 85); }
+    .verdict.pending { background: var(--elevated); color: var(--ink-secondary); border: 1px solid var(--border); }
+
+    .price-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 0.75rem;
+    }
+    .price-cell .k {
+      font-size: 0.6875rem;
+      color: var(--ink-muted);
+      text-transform: none;
+      letter-spacing: 0;
+    }
+    .price-cell .v {
+      font-size: 1.125rem;
+      font-weight: 600;
+      margin-top: 0.15rem;
+    }
+
+    .bar-block label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.75rem;
+      color: var(--ink-secondary);
+      margin: 0 0 0.35rem;
+    }
+    .bar-track {
+      height: 8px;
+      background: var(--elevated);
+      border-radius: 4px;
+      overflow: hidden;
+      position: relative;
+    }
+    .bar-fill {
+      height: 100%;
+      border-radius: 4px;
+      transition: width 400ms var(--ease-out);
+    }
+    .bar-fill.change { background: var(--accent); }
+    .bar-fill.change.neg { background: var(--danger); }
+    .bar-fill.mfe { background: oklch(0.75 0.14 145); }
+    .bar-fill.mae { background: var(--danger); }
+
+    .mfe-mae {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.75rem;
+      font-size: 0.8125rem;
+    }
+    .mfe-mae div {
+      padding: 0.5rem 0.65rem;
+      background: var(--elevated);
+      border-radius: var(--radius-sm);
+    }
+    .mfe-mae .k { color: var(--ink-muted); font-size: 0.6875rem; }
+
+    .card-chips { display: flex; flex-wrap: wrap; gap: 0.25rem; }
+    .chip {
+      font-size: 0.6875rem;
+      padding: 0.2rem 0.45rem;
+      border-radius: 6px;
+      background: var(--elevated);
+      color: var(--ink-secondary);
+      border: 1px solid var(--border);
+    }
+
+    .history-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+    .history-panel table { font-size: 0.8125rem; }
+    .history-panel th, .history-panel td { padding: 0.85rem 1.15rem; }
+
+    .criteria {
+      margin-top: 2.5rem;
+      padding: 1.5rem 1.75rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+    }
+    .criteria h3 {
+      font-size: 1rem;
+      font-weight: 600;
+      margin: 0 0 1rem;
+    }
+    .criteria-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1.25rem;
+    }
+    .criteria-item {
+      font-size: 0.8125rem;
+      color: var(--ink-secondary);
+      line-height: 1.5;
+    }
+    .criteria-item strong {
+      display: block;
+      color: var(--ink);
+      font-weight: 600;
+      margin-bottom: 0.25rem;
+      font-size: 0.875rem;
+    }
+
+    .list-badge {
+      font-size: 0.6875rem;
+      padding: 0.15rem 0.4rem;
+      border-radius: 4px;
+      background: var(--elevated);
+      color: var(--ink-muted);
+    }
+    .list-badge.on-list { color: var(--accent); background: var(--accent-surface); }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <h1>Erken birikim tarayıcı</h1>
+        <p id="disclaimer"></p>
+      </div>
+      <nav class="tabs" role="tablist">
+        <button class="tab active" data-page="scan" role="tab">Canlı tarama</button>
+        <button class="tab" data-page="track" role="tab">Doğrulama</button>
+      </nav>
+    </div>
+  </header>
+
+  <div id="page-scan" class="page active">
+    <div class="scan-wrap">
+      <aside class="panel sidebar">
+        <h2>Filtreler</h2>
+        <label for="max_rsi">Max RSI</label>
+        <input type="number" id="max_rsi" value="52" />
+        <label for="min_buy">Min öncül</label>
+        <input type="number" id="min_buy" value="3" min="2" max="6" />
+        <label for="min_kivanc">Min Kıvanç</label>
+        <input type="number" id="min_kivanc" value="2" min="1" max="3" />
+        <label for="vol_surge">Min RVOL</label>
+        <input type="number" id="vol_surge" step="0.1" value="1.25" />
+        <label for="kline_interval">Mum</label>
+        <select id="kline_interval">
+          <option value="15m" selected>15m</option>
+          <option value="5m">5m</option>
+          <option value="1h">1h</option>
+        </select>
+        <button class="btn btn-primary" id="save">Kaydet</button>
+        <button class="btn btn-ghost" id="scan-now">Şimdi tara</button>
+        <p class="hint">Tam AL eşleşmesi olmayan coin listeye girmez.</p>
+      </aside>
+      <div class="panel scan-main">
+        <div class="stats-bar" id="scan-stats"></div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th></th>
+                <th>Coin</th>
+                <th>1 gün</th>
+                <th>3 gün</th>
+                <th>RSI</th>
+                <th>24s</th>
+                <th>Skor</th>
+                <th>Sinyaller</th>
+              </tr>
+            </thead>
+            <tbody id="rows"></tbody>
+          </table>
+        </div>
+        <p class="empty" id="empty-scan" hidden>AL yok. Kriterler oluşunca burada görünür.</p>
+      </div>
+    </div>
+  </div>
+
+  <div id="page-track" class="page">
+    <div class="track-wrap">
+      <div class="track-intro">
+        <h2>Sinyal doğrulama</h2>
+        <p>
+          AL listesine giren her coin kaydedilir; giriş fiyatından itibaren 72 saate kadar izlenir.
+          İsabet ve sahte etiketleri istatistik içindir, yatırım tavsiyesi değildir.
+        </p>
+      </div>
+
+      <div class="metrics" id="track-metrics"></div>
+
+      <div class="track-split">
+        <section>
+          <div class="section-head">
+            <h3>Aktif izleme</h3>
+            <span id="active-count-label">0 sinyal</span>
+          </div>
+          <div class="signal-grid" id="active-cards"></div>
+          <p class="empty" id="empty-active" hidden>Aktif kayıt yok. AL göründüğünde kartlar burada açılır.</p>
+        </section>
+
+        <section>
+          <div class="section-head">
+            <h3>Geçmiş kayıtlar</h3>
+            <span id="history-count-label">0 kayıt</span>
+          </div>
+          <div class="history-panel">
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Coin</th>
+                    <th>Giriş</th>
+                    <th>Sonuç</th>
+                    <th>Değişim</th>
+                  </tr>
+                </thead>
+                <tbody id="history-rows"></tbody>
+              </table>
+            </div>
+            <p class="empty" id="empty-history" hidden>Henüz kapanmış kayıt yok.</p>
+          </div>
+        </section>
+      </div>
+
+      <div class="criteria" id="track-criteria"></div>
+    </div>
+  </div>
+
+  <script>
+    const SIG = {
+      rvol:"RVOL", obv:"OBV", mfi:"MFI", squeeze:"Sıkış", macd_erken:"MACD", rsi_erken:"RSI↑",
+      supertrend:"ST", squeeze_fire:"SqFire", qqe:"QQE"
+    };
+
+    function fmtTime(ts) {
+      if (!ts) return "—";
+      return new Date(ts * 1000).toLocaleString("tr-TR", { dateStyle:"medium", timeStyle:"short" });
+    }
+
+    function fmtPrice(p) {
+      if (p >= 1) return "$" + Number(p).toLocaleString("en-US", { maximumFractionDigits: 4 });
+      return "$" + Number(p).toPrecision(4);
+    }
+
+    function ageLabel(enteredAt) {
+      const h = (Date.now() / 1000 - enteredAt) / 3600;
+      if (h < 1) return Math.round(h * 60) + " dk";
+      if (h < 48) return h.toFixed(1) + " sa";
+      return (h / 24).toFixed(1) + " gün";
+    }
+
+    function barWidth(pct, max = 12) {
+      const w = Math.min(100, Math.max(0, (Math.abs(pct) / max) * 100));
+      return w;
+    }
+
+    function renderSignals(lead, kiv) {
+      const on = new Set([...(lead||[]), ...(kiv||[])]);
+      return Object.keys(SIG).map(s =>
+        `<span class="sig ${on.has(s)?"on":""}">${SIG[s]}</span>`
+      ).join("");
+    }
+
+    function renderScanRows(rows) {
+      const tb = document.getElementById("rows");
+      const em = document.getElementById("empty-scan");
+      if (!rows.length) { tb.innerHTML = ""; em.hidden = false; return; }
+      em.hidden = true;
+      tb.innerHTML = rows.map(r => `
+        <tr>
+          <td><span class="al-badge">AL</span></td>
+          <td><div class="coin-name">${r.base}</div><div class="coin-sub">${r.summary || ""}</div></td>
+          <td class="pot">${r.potential_1d || "—"}</td>
+          <td class="pot">${r.potential_3d || "—"}</td>
+          <td>${r.rsi} <span style="color:var(--ink-muted)">(${r.rsi_prev})</span></td>
+          <td class="${r.change_pct_24h>=0?"up":"down"}">${r.change_pct_24h.toFixed(1)}%</td>
+          <td>${r.lead_score}</td>
+          <td>${renderSignals(r.leading_signals, r.kivanc_signals)}</td>
+        </tr>
+      `).join("");
+    }
+
+    function signalCard(r, onList) {
+      const o = r.outcome || {};
+      const st = o.status || "pending";
+      const ch = o.change_now_pct ?? 0;
+      const allSigs = [...(r.leading_signals||[]), ...(r.kivanc_signals||[])];
+      return `
+        <article class="signal-card status-${st}">
+          <div class="card-top">
+            <div>
+              <div class="symbol">${r.base}</div>
+              <div class="meta">Skor ${r.lead_score} · RSI ${r.rsi} · ${ageLabel(r.entered_at)} önce</div>
+            </div>
+            <span class="verdict ${st}">${o.verdict_tr || "Bekliyor"}</span>
+          </div>
+          <div class="price-row">
+            <div class="price-cell">
+              <div class="k">Giriş</div>
+              <div class="v">${fmtPrice(r.entry_price)}</div>
+            </div>
+            <div class="price-cell">
+              <div class="k">Şimdi</div>
+              <div class="v ${ch>=0?"up":"down"}">${ch>=0?"+":""}${ch.toFixed(2)}%</div>
+            </div>
+            <div class="price-cell">
+              <div class="k">Liste</div>
+              <div class="v"><span class="list-badge ${onList?"on-list":""}">${onList?"Tabloda":"Çıktı"}</span></div>
+            </div>
+          </div>
+          <div class="bar-block">
+            <label><span>Güncel hareket</span><span class="${ch>=0?"up":"down"}">${ch>=0?"+":""}${ch.toFixed(2)}%</span></label>
+            <div class="bar-track"><div class="bar-fill change ${ch<0?"neg":""}" style="width:${barWidth(ch)}%"></div></div>
+          </div>
+          <div class="mfe-mae">
+            <div><div class="k">MFE (en yüksek)</div><div class="up">+${(o.mfe_pct??0).toFixed(2)}%</div></div>
+            <div><div class="k">MAE (en düşük)</div><div class="down">${(o.mae_pct??0).toFixed(2)}%</div></div>
+          </div>
+          <div class="card-chips">
+            ${allSigs.map(s => `<span class="chip">${SIG[s]||s}</span>`).join("")}
+          </div>
+          <div style="font-size:0.75rem;color:var(--ink-muted)">
+            Tahmin: ${r.potential_1d||"—"} · ${r.potential_3d||"—"}
+          </div>
+        </article>
+      `;
+    }
+
+    function renderTracking(tracking, liveBases) {
+      if (!tracking) return;
+      const st = tracking.stats || {};
+      const rules = tracking.rules || {};
+      const active = tracking.active || [];
+      const history = (tracking.history || []).filter(h =>
+        !active.some(a => a.id === h.id)
+      );
+
+      document.getElementById("track-metrics").innerHTML = `
+        <div class="metric featured hit">
+          <div class="value">${st.hit_rate_pct != null ? st.hit_rate_pct + "%" : "—"}</div>
+          <div class="label">İsabet oranı (kapanan kayıtlar)</div>
+          <div class="sub">${st.hit_count ?? 0} isabet · ${st.closed_count ?? 0} toplam kapanan</div>
+        </div>
+        <div class="metric fake">
+          <div class="value">${st.fake_rate_pct != null ? st.fake_rate_pct + "%" : "—"}</div>
+          <div class="label">Sahte oranı</div>
+          <div class="sub">${st.fake_count ?? 0} sahte sinyal</div>
+        </div>
+        <div class="metric">
+          <div class="value">${st.active_count ?? 0}</div>
+          <div class="label">Aktif izleme</div>
+          <div class="sub">72 saate kadar takip</div>
+        </div>
+        <div class="metric">
+          <div class="value">${st.weak_count ?? 0}</div>
+          <div class="label">Zayıf / karışık</div>
+          <div class="sub">Net isabet veya sahte değil</div>
+        </div>
+      `;
+
+      document.getElementById("active-count-label").textContent =
+        active.length + " sinyal";
+      document.getElementById("history-count-label").textContent =
+        history.length + " kayıt";
+
+      const activeEl = document.getElementById("active-cards");
+      const emptyActive = document.getElementById("empty-active");
+      if (!active.length) {
+        activeEl.innerHTML = "";
+        emptyActive.hidden = false;
+      } else {
+        emptyActive.hidden = true;
+        activeEl.innerHTML = active.map(r =>
+          signalCard(r, liveBases.has(r.base))
+        ).join("");
+      }
+
+      const histTb = document.getElementById("history-rows");
+      const emptyHist = document.getElementById("empty-history");
+      const histSlice = history.slice(0, 50);
+      if (!histSlice.length) {
+        histTb.innerHTML = "";
+        emptyHist.hidden = false;
+      } else {
+        emptyHist.hidden = true;
+        histTb.innerHTML = histSlice.map(r => {
+          const o = r.outcome || {};
+          const ch = o.change_now_pct ?? o.change_3d_pct ?? 0;
+          const stCls = o.status || "pending";
+          return `<tr>
+            <td><strong>${r.base}</strong></td>
+            <td>${fmtTime(r.entered_at)}</td>
+            <td><span class="verdict ${stCls}">${o.verdict_tr || "—"}</span></td>
+            <td class="${ch>=0?"up":"down"}">${ch>=0?"+":""}${Number(ch).toFixed(2)}%</td>
+          </tr>`;
+        }).join("");
+      }
+
+      document.getElementById("track-criteria").innerHTML = `
+        <h3>Etiket kuralları</h3>
+        <div class="criteria-grid">
+          <div class="criteria-item"><strong>Erken isabet</strong>${rules.hit_1d || ""}</div>
+          <div class="criteria-item"><strong>Erken sahte</strong>${rules.fake_1d || ""}</div>
+          <div class="criteria-item"><strong>3 gün isabet</strong>${rules.hit_3d || ""}</div>
+          <div class="criteria-item"><strong>3 gün sahte</strong>${rules.fake_3d || ""}</div>
+          <div class="criteria-item"><strong>Not</strong>${rules.note || ""}</div>
+        </div>
+      `;
+    }
+
+    function applyConfig(c) {
+      document.getElementById("max_rsi").value = c.max_rsi_entry ?? 52;
+      document.getElementById("min_buy").value = c.min_leading_votes ?? 3;
+      document.getElementById("min_kivanc").value = c.min_kivanc_votes ?? 2;
+      document.getElementById("vol_surge").value = c.volume_surge_ratio ?? 1.25;
+      document.getElementById("kline_interval").value = c.kline_interval ?? "15m";
+    }
+
+    function gatherConfig() {
+      return {
+        max_rsi_entry: Number(document.getElementById("max_rsi").value),
+        min_leading_votes: Number(document.getElementById("min_buy").value),
+        min_kivanc_votes: Number(document.getElementById("min_kivanc").value),
+        volume_surge_ratio: Number(document.getElementById("vol_surge").value),
+        kline_interval: document.getElementById("kline_interval").value,
+        require_rsi_erken: true,
+        only_buy_candidates: true,
+      };
+    }
+
+    document.querySelectorAll(".tab").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+        btn.classList.add("active");
+        const p = btn.dataset.page;
+        document.querySelectorAll(".page").forEach(el => el.classList.remove("active"));
+        document.getElementById("page-" + p).classList.add("active");
+      });
+    });
+
+    async function refresh() {
+      const data = await (await fetch("/api/state")).json();
+      document.getElementById("disclaimer").textContent = data.disclaimer || "";
+      applyConfig(data.config || {});
+      renderScanRows(data.rows || []);
+      const liveBases = new Set((data.rows || []).map(r => r.base));
+      renderTracking(data.tracking, liveBases);
+      const t = data.last_scan_at
+        ? new Date(data.last_scan_at * 1000).toLocaleTimeString("tr-TR")
+        : "—";
+      document.getElementById("scan-stats").innerHTML =
+        `<span>Son tarama <strong>${t}</strong></span>` +
+        `<span><strong>${data.meta?.matched ?? 0}</strong> AL</span>`;
+    }
+
+    document.getElementById("save").onclick = async () => {
+      await fetch("/api/config", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(gatherConfig()),
+      });
+      await refresh();
+    };
+    document.getElementById("scan-now").onclick = async () => {
+      await fetch("/api/scan-now", { method: "POST" });
+      await refresh();
+    };
+    refresh();
+    setInterval(refresh, 3000);
+  </script>
+</body>
+</html>

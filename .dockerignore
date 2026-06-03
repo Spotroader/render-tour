@@ -1,0 +1,7 @@
+.venv/
+__pycache__/
+*.pyc
+.env
+.git/
+data/signal_journal.jsonl
+.DS_Store
